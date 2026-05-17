@@ -1,0 +1,14 @@
+{
+  "name": "pidtrymka",
+  "version": "1.0.0",
+  "description": "Pidtrymka (Ukr. «підтримка» — support) — a drop-in AI customer-support agent. Answers strictly from your knowledge base, cites sources, escalates the rest.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "author": "Oleksandr Bilov (Dominant-dev)",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0",
+    "express": "^4.21.0"
+  }
+}

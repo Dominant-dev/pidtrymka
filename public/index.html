@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pidtrymka — support widget demo</title>
+<style>
+  :root{--bg:#0a0c0b;--bg1:#0f1311;--line:#1f2a24;--fg:#e8efe9;--dim:#9fb0a6;--acc:#34e0a1;
+    --sans:"Manrope",system-ui,sans-serif;--mono:"JetBrains Mono",monospace}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);min-height:100vh;
+    display:flex;align-items:center;justify-content:center;padding:24px}
+  .widget{width:380px;max-width:100%;background:var(--bg1);border:1px solid var(--line);
+    border-radius:16px;overflow:hidden;display:flex;flex-direction:column;height:560px}
+  .wh{padding:16px 18px;border-bottom:1px solid var(--line)}
+  .wh b{font-weight:800}.wh b span{color:var(--acc)}
+  .wh small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .wlog{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .b{max-width:85%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap}
+  .b.u{align-self:flex-end;background:var(--acc);color:#04130d}
+  .b.a{align-self:flex-start;background:#15201a;border:1px solid var(--line)}
+  .b.esc{border-color:#7a5}
+  .wf{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+  .wf input{flex:1;background:var(--bg);color:var(--fg);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;outline:none;font-family:var(--sans)}
+  .wf input:focus{border-color:var(--acc)}
+  .wf button{background:var(--acc);color:#04130d;border:none;border-radius:10px;
+    padding:0 16px;font-weight:700;font-family:var(--mono);cursor:pointer}
+  .hint{position:fixed;top:18px;left:18px;color:var(--dim);font-family:var(--mono);font-size:12px}
+</style>
+</head>
+<body>
+  <div class="hint">demo · ask about shipping or returns</div>
+  <div class="widget">
+    <div class="wh"><b>Pidtrym<span>ka</span></b><small>AI support · answers from our docs</small></div>
+    <div class="wlog" id="log">
+      <div class="b a">Hi! Ask me about orders, shipping or returns.</div>
+    </div>
+    <form class="wf" id="f">
+      <input id="q" placeholder="Type your question…" autocomplete="off">
+      <button>ask</button>
+    </form>
+  </div>
+<script>
+const log=document.getElementById('log'),q=document.getElementById('q'),f=document.getElementById('f');
+const history=[];
+function add(role,text,esc){const d=document.createElement('div');
+  d.className='b '+(role==='user'?'u':'a')+(esc?' esc':'');d.textContent=text;
+  log.appendChild(d);log.scrollTop=1e9;return d;}
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const text=q.value.trim();if(!text)return;q.value='';
+  add('user',text);history.push({role:'user',content:text});
+  const t=add('assistant','…');
+  try{
+    const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:text,history})});
+    const j=await r.json();
+    if(j.error){t.textContent='⚠ '+j.error;return;}
+    t.textContent=j.answer;if(j.escalated)t.classList.add('esc');
+    history.push({role:'assistant',content:j.answer});
+  }catch(err){t.textContent='⚠ '+err.message;}
+});
+</script>
+</body>
+</html>
